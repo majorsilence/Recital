@@ -14,7 +14,7 @@ namespace Majorsilence.Recital.UI
         public enum Kind
         {
             NavBack, Contents, Notes, Bookmark, Listen, Theme, Import, Sort, Grid, List,
-            Play, Pause, SkipBack, SkipForward, Stop, Close, Language,
+            Play, Pause, SkipBack, SkipForward, Stop, Close, Language, Typography, Sync, BookmarkOutline, Back, Engine, Voice, Sleep,
         }
 
         private const float ViewBox = 24f;
@@ -44,6 +44,12 @@ namespace Majorsilence.Recital.UI
                     break;
 
                 case Kind.Notes:
+                    g.DrawLines (stroke, new PointF[] { new (14, 3), new (5, 3), new (5, 21), new (19, 21), new (19, 8), new (14, 3), new (14, 8), new (19, 8) });
+                    g.DrawLine (stroke, 9, 13, 15, 13);
+                    g.DrawLine (stroke, 9, 17, 13, 17);
+                    break;
+
+                case Kind.BookmarkOutline:
                 case Kind.Bookmark:
                     var ribbon = new PointF[] { new (6, 3), new (18, 3), new (18, 21), new (12, 16), new (6, 21) };
                     if (kind == Kind.Bookmark)
@@ -98,6 +104,46 @@ namespace Majorsilence.Recital.UI
                     Dot (g, fill, 5, 6); g.DrawLine (stroke, 9, 6, 20, 6);
                     Dot (g, fill, 5, 12); g.DrawLine (stroke, 9, 12, 20, 12);
                     Dot (g, fill, 5, 18); g.DrawLine (stroke, 9, 18, 20, 18);
+                    break;
+
+                case Kind.Typography:
+                    g.DrawLines (stroke, new PointF[] { new (2, 19), new (8, 5), new (14, 19) });
+                    g.DrawLine (stroke, 4.5f, 14, 11.5f, 14);
+                    g.DrawEllipse (stroke, 15, 12, 6, 7);
+                    g.DrawLine (stroke, 21, 11, 21, 19);
+                    break;
+
+                case Kind.Sync:
+                    g.DrawArc (stroke, 4, 4, 16, 16, 200, 140);
+                    g.DrawArc (stroke, 4, 4, 16, 16, 20, 140);
+                    g.DrawLines (stroke, new PointF[] { new (19.5f, 4), new (19, 9), new (14, 8.5f) });
+                    g.DrawLines (stroke, new PointF[] { new (4.5f, 20), new (5, 15), new (10, 15.5f) });
+                    break;
+
+                case Kind.Back:
+                    g.DrawLine (stroke, 5, 12, 20, 12);
+                    g.DrawLines (stroke, new PointF[] { new (11, 6), new (5, 12), new (11, 18) });
+                    break;
+
+                case Kind.Engine:
+                    g.DrawLine (stroke, 4, 7, 20, 7);
+                    g.DrawLine (stroke, 4, 17, 20, 17);
+                    g.FillEllipse (fill, 12.5f, 4, 6, 6);
+                    g.FillEllipse (fill, 5.5f, 14, 6, 6);
+                    break;
+
+                case Kind.Voice:
+                    g.DrawEllipse (stroke, 8, 3, 8, 8);
+                    g.DrawArc (stroke, 4, 14, 16, 14, 180, 180);
+                    break;
+
+                case Kind.Sleep:
+                    using (var moon = new GraphicsPath ()) {
+                        moon.AddArc (4, 4, 16, 16, 40, 260);
+                        moon.AddArc (10, 1, 13, 13, 215, -150);
+                        moon.CloseFigure ();
+                        g.DrawPath (stroke, moon);
+                    }
                     break;
 
                 case Kind.Play:

@@ -18,7 +18,8 @@ namespace Majorsilence.Recital.UI
     /// </summary>
     public class LibraryView : UserControl
     {
-        private static readonly Size CoverSize = new (120, 180);
+        private static readonly Size CoverSize = new (140, 210);
+        private const int BarHeight = 60;
 
         private readonly LibraryService library;
         private readonly UiOperations operations;
@@ -28,18 +29,27 @@ namespace Majorsilence.Recital.UI
             MultiSelect = false,
             OwnerDraw = true,
             FullRowSelect = true,
-            TileSize = new Size (CoverSize.Width + 24, CoverSize.Height + 64),
+            TileSize = new Size (CoverSize.Width + 28, CoverSize.Height + 108),
+            BorderStyle = BorderStyle.None,
         };
-        private readonly ToolStrip tool_strip = new () { Dock = DockStyle.Top };
+        private readonly ToolStrip tool_strip = new () {
+            Dock = DockStyle.Top,
+            AutoSize = false,
+            Height = BarHeight,
+            GripStyle = ToolStripGripStyle.Hidden,
+            Padding = new Padding (12, 11, 12, 11),
+            ImageScalingSize = new Size (18, 18),
+        };
+        private readonly ContinueCard continue_card = new () { Dock = DockStyle.Top, Visible = false };
         private readonly ToolStripTextBox search = new ();
-        private readonly ToolStripLabel search_label = new ();
-        private readonly ToolStripButton import = new () { Tag = ToolbarIcons.Kind.Import };
+        private readonly ToolStripLabel heading = new ();
+        private readonly ToolStripButton import = new () { Tag = ToolbarIcons.Kind.Import, Name = RecitalToolStripRenderer.Primary };
         private readonly ToolStripDropDownButton sort_button = new () { Tag = ToolbarIcons.Kind.Sort };
         private readonly ToolStripButton view_button = new ();
         private readonly StatusStrip status_strip = new () { Dock = DockStyle.Bottom, SizingGrip = false };
         private readonly ToolStripStatusLabel status = new () { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
         private readonly ToolStripStatusLabel sync_status = new () { TextAlign = ContentAlignment.MiddleRight };
-        private readonly ToolStripDropDownButton sync_button = new () { Visible = false, Alignment = ToolStripItemAlignment.Right };
+        private readonly ToolStripDropDownButton sync_button = new () { Visible = false, Alignment = ToolStripItemAlignment.Right, Tag = ToolbarIcons.Kind.Sync };
         private readonly ToolStripMenuItem sync_now = new ();
         private readonly ToolStripMenuItem stop_syncing = new ();
         private readonly Dictionary<SyncHomeKind, ToolStripMenuItem> home_items = [];
@@ -96,7 +106,26 @@ namespace Majorsilence.Recital.UI
             browser.NavigateRequested += (_, path) => operations.Run (() => browser.ShowFolderAsync (path));
             browser.ImportRequested += (_, _) => operations.Run (() => ImportFilesAsync (browser.PickedBooks ()));
 
-            tool_strip.Items.AddRange ([import, import_remote, new ToolStripSeparator (), search_label, search, sort_button, view_button, sync_button]);
+            heading.Font = new Font (Font.FontFamily, 18, FontStyle.Bold);
+            heading.Padding = new Padding (6, 0, 18, 0);
+            search.AutoSize = false;
+            search.Size = new Size (240, 34);
+            import.Margin = new Padding (6, 0, 0, 0);
+            if (search.TextBox is { } input) {
+                input.Style.Border.Radius = 8;
+            }
+            foreach (var item in new ToolStripItem[] { import, import_remote, sort_button, view_button, sync_button })
+                item.Padding = new Padding (12, 6, 12, 6);
+            view_button.DisplayStyle = sync_button.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            sort_button.Alignment = view_button.Alignment = import.Alignment = import_remote.Alignment = ToolStripItemAlignment.Right;
+            search.Margin = new Padding (6, 0, 0, 0);
+            // Right-aligned items ignore their right margin, so a blank label keeps them off the edge.
+            var edge = new ToolStripLabel { Alignment = ToolStripItemAlignment.Right, AutoSize = false, Width = 8 };
+            tool_strip.Items.AddRange ([heading, search, import_remote, sort_button, view_button, sync_button, import, edge]);
+            continue_card.Click += (_, _) => {
+                if (continue_card.Book is { } book)
+                    OpenRequested?.Invoke (this, book);
+            };
             status_strip.Items.Add (status);
             status_strip.Items.Add (sync_status);
 
@@ -135,6 +164,7 @@ namespace Majorsilence.Recital.UI
             Controls.Add (browser);
             Controls.Add (list);
             Controls.Add (empty);
+            Controls.Add (continue_card);
             Controls.Add (tool_strip);
             Controls.Add (status_strip);
             ApplyLanguage ();
@@ -148,7 +178,10 @@ namespace Majorsilence.Recital.UI
         public void ApplyLanguage ()
         {
             import.Text = Strings.Get ("Import");
-            search_label.Text = Strings.Get ("Search");
+            heading.Text = Strings.Get ("Library");
+            if (search.TextBox is { } box)
+                box.PlaceholderText = Strings.Get ("Search");
+            continue_card.Invalidate ();
             search.ToolTipText = Strings.Get ("SearchTooltip");
             open_item.Text = Strings.Get ("Open");
             empty.Text = Strings.Get ("LibraryEmpty");
@@ -176,6 +209,7 @@ namespace Majorsilence.Recital.UI
         }
 
         public ListView List => list;
+        public ContinueCard ContinueReading => continue_card;
         public IReadOnlyList<LibraryBook> Books => books;
         public string StatusText => status.Text ?? string.Empty;
         public string SyncStatusText => sync_status.Text ?? string.Empty;
@@ -242,6 +276,7 @@ namespace Majorsilence.Recital.UI
                 ? string.Format (CultureInfo.CurrentCulture, Strings.Get ("SyncingWith"), menu.Home!.DisplayName)
                 : Strings.Get ("SyncTooltip");
             sync_status.Text = SyncText (menu.Home?.DisplayName, menu.Status);
+            ShowFooter ();
 
             remote = menu.Remote is { } r && r.Capabilities.HasFlag (StorageCapabilities.Browse) && menu.Home?.EffectiveKind != SyncHomeKind.LocalFolder ? r : null;
             remote_name = menu.Home is { } home ? SyncHome.Label (home.EffectiveKind) : "";
@@ -344,6 +379,7 @@ namespace Majorsilence.Recital.UI
                 messages.Insert (0, added == 1 ? Strings.Get ("Added1Book") : string.Format (CultureInfo.CurrentCulture, Strings.Get ("AddedNBooks"), added));
             status.Text = string.Join (" ", messages);
             await RefreshAsync (ct);
+            ShowFooter ();
         }
 
         private async Task ImportFromPickerAsync ()
@@ -405,22 +441,51 @@ namespace Majorsilence.Recital.UI
 
             empty.Visible = books.Count == 0;
             list.Visible = books.Count > 0;
+            ShowContinue ();
             if (books.Count > 0 && shown.Count == 0)
                 status.Text = string.Format (CultureInfo.CurrentCulture, Strings.Get ("NoBooksMatch"), SearchText);
             UpdateSortLabel ();
+            ShowFooter ();
+        }
+
+        // The status bar is there when it has something to say.
+        private void ShowFooter ()
+            => status_strip.Visible = !string.IsNullOrEmpty (status.Text) || !string.IsNullOrEmpty (sync_status.Text);
+
+        /// <summary>The book being read, offered above the covers (not while searching or in the list).</summary>
+        private void ShowContinue ()
+        {
+            var book = SearchText.Length > 0 || list.View != View.LargeIcon
+                ? null
+                : LibraryQuery.Apply (books, "", LibrarySort.Recent).FirstOrDefault (b => b.Progress is not null && b.Percent < 0.995);
+            continue_card.Show (book, book is null ? null : covers.GetValueOrDefault (book.Id));
+            // Short windows (a phone on its side) keep their height for the covers.
+            continue_card.Visible = book is not null && Height >= 480;
+        }
+
+        protected override void OnSizeChanged (EventArgs e)
+        {
+            base.OnSizeChanged (e);
+            // A phone has no room for the heading, a wide search box and a labelled sort.
+            var narrow = Width < ReaderView.NarrowWidth;
+            heading.Visible = !narrow;
+            search.Width = narrow ? 110 : 240;
+            import.DisplayStyle = sort_button.DisplayStyle = narrow ? ToolStripItemDisplayStyle.Image : ToolStripItemDisplayStyle.ImageAndText;
+            ShowContinue ();
         }
 
         private void ToggleView ()
         {
             list.View = list.View == View.LargeIcon ? View.Details : View.LargeIcon;
             SetViewButton ();
+            ShowContinue ();
         }
 
         /// <summary>Labels and icons <see cref="view_button"/> with the view a click switches TO.</summary>
         private void SetViewButton ()
         {
             var toList = list.View == View.LargeIcon;
-            view_button.Text = Strings.Get (toList ? "List" : "Covers");
+            view_button.Text = view_button.ToolTipText = Strings.Get (toList ? "List" : "Covers");
             var kind = toList ? ToolbarIcons.Kind.List : ToolbarIcons.Kind.Grid;
             view_button.Tag = kind;
             view_button.Image = ToolbarIcons.Draw (kind, view_button.ForeColor.IsEmpty ? Color.Black : view_button.ForeColor);
@@ -441,8 +506,8 @@ namespace Majorsilence.Recital.UI
         };
 
         /// <summary>
-        /// A cover tile: the cover (or a lettered placeholder), the title under it, and a progress bar. Owner
-        /// draw works in device pixels (plan 0.2), so every length is scaled.
+        /// A cover tile: the cover on a soft shadow (or a lettered placeholder), the title, the author and
+        /// a progress bar. Owner draw works in device pixels (plan 0.2), so every length is scaled.
         /// </summary>
         private void DrawTile (object? sender, DrawListViewItemEventArgs e)
         {
@@ -455,43 +520,47 @@ namespace Majorsilence.Recital.UI
             var scale = LogicalToDeviceUnits (1000) / 1000f;
             int S (int logical) => (int)Math.Round (logical * scale);
 
-            var fore = ForeColor;
-            var back = list.BackColor;
+            var palette = Palette.Current;
             var bounds = e.Bounds;
 
-            if (e.Item.Selected) {
-                using var highlight = new SolidBrush (Colors.Mix (back, Accent, 0.25f));
-                g.FillRectangle (highlight, bounds);
-            }
+            if (e.Item.Selected)
+                Draw.FillRounded (g, Colors.Mix (list.BackColor, Accent, 0.14f), Rectangle.Inflate (bounds, -S (2), -S (2)), S (12));
 
-            var cover = new Rectangle (bounds.X + (bounds.Width - S (CoverSize.Width)) / 2, bounds.Y + S (8), S (CoverSize.Width), S (CoverSize.Height));
+            var box = new Rectangle (bounds.X + (bounds.Width - S (CoverSize.Width)) / 2, bounds.Y + S (10), S (CoverSize.Width), S (CoverSize.Height));
             if (covers.GetValueOrDefault (book.Id) is { } image) {
                 // Fit inside the cover box, keeping the aspect ratio, bottom-aligned like books on a shelf.
-                var ratio = Math.Min (cover.Width / (float)image.Width, cover.Height / (float)image.Height);
+                var ratio = Math.Min (box.Width / (float)image.Width, box.Height / (float)image.Height);
                 var size = new Size ((int)(image.Width * ratio), (int)(image.Height * ratio));
-                g.DrawImage (image, new Rectangle (cover.X + (cover.Width - size.Width) / 2, cover.Bottom - size.Height, size.Width, size.Height));
+                var cover = new Rectangle (box.X + (box.Width - size.Width) / 2, box.Bottom - size.Height, size.Width, size.Height);
+                Draw.Shadow (g, cover, S (4), scale);
+                g.DrawImage (image, cover);
+                Draw.StrokeRounded (g, Color.FromArgb (30, 0, 0, 0), cover, 1, scale);
             } else {
-                using var fill = new SolidBrush (Colors.Mix (back, fore, 0.12f));
-                using var ink = new SolidBrush (fore);
-                using var font = new Font (Font.FontFamily, Font.Size * 1.1f * scale, FontStyle.Bold);
+                Draw.Shadow (g, box, S (6), scale);
+                Draw.FillRounded (g, palette.AccentSoft, box, S (6));
+                using var ink = new SolidBrush (palette.Text);
+                using var font = new Font (Font.FontFamily, Font.Size * 1.15f * scale, FontStyle.Bold);
                 using var centred = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.FillRectangle (fill, cover);
-                g.DrawString (book.Title, font, ink, RectangleF.Inflate (cover, -S (10), -S (10)), centred);
+                g.DrawString (book.Title, font, ink, RectangleF.Inflate (box, -S (12), -S (12)), centred);
             }
 
-            var bar = new Rectangle (cover.X, cover.Bottom + S (5), cover.Width, Math.Max (1, S (3)));
+            using var format = new StringFormat { Trimming = StringTrimming.EllipsisCharacter };
+            var y = box.Bottom + S (10);
+            using (var ink = new SolidBrush (palette.Text))
+            using (var font = new Font (Font.FontFamily, Font.Size * scale, FontStyle.Bold))
+                g.DrawString (book.Title, font, ink, new RectangleF (box.X, y, box.Width, S (40)), format);
+
+            y += S (40);
+            using (var ink = new SolidBrush (palette.Muted))
+            using (var font = new Font (Font.FontFamily, Font.Size * 0.88f * scale))
+                g.DrawString (book.Authors, font, ink, new RectangleF (box.X, y, box.Width, S (18)), format);
+
             if (book.Progress is not null) {
-                using var track = new SolidBrush (Colors.Mix (back, fore, 0.15f));
-                using var done = new SolidBrush (Accent);
-                g.FillRectangle (track, bar);
-                g.FillRectangle (done, new Rectangle (bar.X, bar.Y, (int)(bar.Width * Math.Clamp (book.Percent, 0, 1)), bar.Height));
-            }
-
-            using (var text = new SolidBrush (fore))
-            using (var font = new Font (Font.FontFamily, Font.Size * scale))
-            using (var format = new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter }) {
-                var titleBox = new RectangleF (bounds.X + S (4), bar.Bottom + S (4), bounds.Width - S (8), bounds.Bottom - bar.Bottom - S (6));
-                g.DrawString (book.Title, font, text, titleBox, format);
+                var bar = new Rectangle (box.X, y + S (24), box.Width, Math.Max (2, S (4)));
+                Draw.FillRounded (g, palette.Border, bar, bar.Height / 2f);
+                var done = bar.Width * (float)Math.Clamp (book.Percent, 0, 1);
+                if (done > 0)
+                    Draw.FillRounded (g, Accent, new RectangleF (bar.X, bar.Y, Math.Max (bar.Height, done), bar.Height), bar.Height / 2f);
             }
         }
 
