@@ -20,6 +20,7 @@ namespace Majorsilence.Recital.UI
     /// </summary>
     public class TtsBar : ToolStrip
     {
+        private const int BarHeight = 48;
         public static readonly double[] Speeds = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5];
         private static readonly (string Key, int Minutes)[] SleepChoices = [
             ("SleepOff", 0), ("Sleep15Minutes", 15), ("Sleep30Minutes", 30),
@@ -32,9 +33,9 @@ namespace Majorsilence.Recital.UI
         private readonly ToolStripButton stop = new () { Tag = ToolbarIcons.Kind.Stop };
         private readonly ToolStripButton close = new ("✕") { Tag = ToolbarIcons.Kind.Close };
         private readonly ToolStripDropDownButton speed = new ();
-        private readonly ToolStripDropDownButton engine = new ();
-        private readonly ToolStripDropDownButton voice = new ();
-        private readonly ToolStripDropDownButton sleep = new ();
+        private readonly ToolStripDropDownButton engine = new () { Tag = ToolbarIcons.Kind.Engine, DisplayStyle = ToolStripItemDisplayStyle.Text };
+        private readonly ToolStripDropDownButton voice = new () { Tag = ToolbarIcons.Kind.Voice, DisplayStyle = ToolStripItemDisplayStyle.Text };
+        private readonly ToolStripDropDownButton sleep = new () { Tag = ToolbarIcons.Kind.Sleep, DisplayStyle = ToolStripItemDisplayStyle.Text };
         private readonly ToolStripLabel status = new ();
         private double rate = 1.0;
         private bool playing, paused;
@@ -47,6 +48,8 @@ namespace Majorsilence.Recital.UI
         public TtsBar ()
         {
             Dock = DockStyle.None;
+            AutoSize = false;
+            Height = BarHeight;
             Visible = false;
             GripStyle = ToolStripGripStyle.Hidden;
             // The bar sits at the bottom of the reader: its menus open upwards, or on a phone they would open
@@ -77,6 +80,11 @@ namespace Majorsilence.Recital.UI
             UpdateSpeed ();
             Items.AddRange ([back, play, forward, stop, new ToolStripSeparator (), engine, voice, speed, sleep, new ToolStripSeparator (), status, close]);
             close.Alignment = ToolStripItemAlignment.Right;
+            close.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            Padding = new Padding (8, 5, 8, 5);
+            foreach (var item in Items.OfType<ToolStripItem> ())
+                if (item is not ToolStripSeparator)
+                    item.Padding = new Padding (8, 8, 8, 8);
             ApplyLanguage ();
         }
 
@@ -94,6 +102,33 @@ namespace Majorsilence.Recital.UI
 
         /// <summary>Minutes of the sleep timer: 0 off, -1 the end of the chapter.</summary>
         public event EventHandler<int>? SleepChosen;
+
+        private bool compact;
+
+        /// <summary>A phone's width: icons for the transport buttons, and "Engine" for the engine's long name.</summary>
+        public bool Compact {
+            get => compact;
+            set {
+                if (compact == value)
+                    return;
+                compact = value;
+                foreach (var item in new ToolStripItem[] { back, play, forward, stop })
+                    item.DisplayStyle = value ? ToolStripItemDisplayStyle.Image : ToolStripItemDisplayStyle.ImageAndText;
+                foreach (var item in new[] { engine, voice, sleep }) {
+                    item.DisplayStyle = value ? ToolStripItemDisplayStyle.Image : ToolStripItemDisplayStyle.Text;
+                    item.ShowDropDownArrow = !value;
+                    item.ToolTipText = value ? item.Text ?? "" : "";
+                }
+                foreach (var item in Items.OfType<ToolStripItem> ())
+                    if (item is not ToolStripSeparator)
+                        item.Padding = value ? new Padding (7, 8, 7, 8) : new Padding (8, 8, 8, 8);
+                if (value) {
+                    // FRAMEWORK-GAP: GAP-021: without an arrow a drop-down still keeps room for one; this takes it back.
+                    engine.Padding = voice.Padding = sleep.Padding = new Padding (7, 8, -13, 8);
+                    speed.Padding = new Padding (4, 8, 4, 8);
+                }
+            }
+        }
 
         public string StatusText {
             get => status.Text ?? string.Empty;
@@ -137,7 +172,7 @@ namespace Majorsilence.Recital.UI
             var settings = new ToolStripMenuItem (Strings.Get ("VoiceSettingsEllipsis"));
             settings.Click += (_, _) => SettingsRequested?.Invoke (this, EventArgs.Empty);
             engine.DropDownItems.Add (settings);
-            engine.Text = engines.FirstOrDefault (e => e.Id == selected)?.Name ?? Strings.Get ("Engine");
+            engine.Text = (compact ? null : engines.FirstOrDefault (e => e.Id == selected)?.Name) ?? Strings.Get ("Engine");
         }
 
         /// <summary>Lists the engine's voices, ticking <paramref name="selected"/>.</summary>

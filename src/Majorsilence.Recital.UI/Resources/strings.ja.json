@@ -75,6 +75,7 @@
   "Search": "検索",
   "SearchTooltip": "タイトルと著者で検索",
   "Open": "開く",
+  "ContinueReading": "続きを読む",
   "LibraryEmpty": "ライブラリは空です。\nEPUB をインポートするか、ここにドロップして読書を始めましょう。",
   "ColumnTitle": "タイトル",
   "ColumnAuthor": "著者",

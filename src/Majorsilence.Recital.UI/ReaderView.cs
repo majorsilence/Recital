@@ -28,17 +28,27 @@ namespace Majorsilence.Recital.UI
         private readonly LibraryService library;
         private readonly LibraryBook book;
         private readonly UiOperations operations;
-        private readonly ToolStrip tool_strip = new () { Dock = DockStyle.None };
-        private readonly StatusStrip status_strip = new () { Dock = DockStyle.None, SizingGrip = false };
+        private const int BarHeight = 48;
+        private const int FooterHeight = 30;
+
+        private readonly ToolStrip tool_strip = new () {
+            Dock = DockStyle.None,
+            AutoSize = false,
+            GripStyle = ToolStripGripStyle.Hidden,
+            Padding = new Padding (8, 5, 8, 5),
+            ImageScalingSize = new Size (20, 20),
+        };
+        private readonly ProgressLine progress_line = new () { Dock = DockStyle.None };
+        private readonly StatusStrip status_strip = new () { Dock = DockStyle.None, SizingGrip = false, AutoSize = false };
         private readonly ToolStripStatusLabel chapter_label = new () { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
         private readonly ToolStripStatusLabel page_label = new ();
         private readonly ToolStripStatusLabel percent_label = new ();
         private readonly ToolStripButton contents_button = new () { CheckOnClick = false };
-        private readonly ToolStripButton typography_button = new ("Aa");
+        private readonly ToolStripButton typography_button = new ("Aa") { Tag = ToolbarIcons.Kind.Typography };
         private readonly ToolStripButton notes_button = new ();
         private readonly ToolStripButton bookmark_button = new ();
         private readonly ToolStripButton listen_button = new ();
-        private readonly ToolStripButton return_button = new () { Visible = false };
+        private readonly ToolStripButton return_button = new () { Visible = false, Tag = ToolbarIcons.Kind.Back };
         private readonly ToolStripDropDownButton themes = new () { Tag = ToolbarIcons.Kind.Theme };
         private readonly ToolStripDropDownButton languages = new () { Tag = ToolbarIcons.Kind.Language };
         private readonly ToolStripButton back_to_library = new ();
@@ -54,7 +64,7 @@ namespace Majorsilence.Recital.UI
             Panel1Collapsed = true,
         };
         private readonly Panel overlay = new () { Dock = DockStyle.None, Visible = false };
-        private readonly TreeView contents = new () { Dock = DockStyle.Fill, ShowLines = false, FullRowSelect = true, HideSelection = false };
+        private readonly TreeView contents = new () { Dock = DockStyle.Fill, ShowLines = false, FullRowSelect = true, HideSelection = false, ItemHeight = 30, BorderStyle = BorderStyle.None };
         private readonly TypographyPanel typography = new () { Dock = DockStyle.Fill };
         private readonly AnnotationsPanel notes = new () { Dock = DockStyle.Fill };
         private readonly HighlightBar highlight_bar = new ();
@@ -99,10 +109,9 @@ namespace Majorsilence.Recital.UI
             title_label.Text = book.Title;
 
             back_to_library.Tag = ToolbarIcons.Kind.NavBack;
-            return_button.Tag = ToolbarIcons.Kind.NavBack;
             contents_button.Tag = ToolbarIcons.Kind.Contents;
             notes_button.Tag = ToolbarIcons.Kind.Notes;
-            bookmark_button.Tag = ToolbarIcons.Kind.Bookmark;
+            bookmark_button.Tag = ToolbarIcons.Kind.BookmarkOutline;
             listen_button.Tag = ToolbarIcons.Kind.Listen;
 
             foreach (var theme in ReaderTheme.All) {
@@ -116,7 +125,18 @@ namespace Majorsilence.Recital.UI
                 languages.DropDownItems.Add (item);
             }
 
-            tool_strip.Items.AddRange ([back_to_library, new ToolStripSeparator (), return_button, contents_button, notes_button, typography_button, themes, languages, bookmark_button, listen_button, new ToolStripSeparator (), title_label]);
+            // Icons alone: each keeps its name as Text (accessibility, tests) and says it in a tooltip.
+            foreach (var item in new ToolStripItem[] { back_to_library, return_button, contents_button, notes_button, typography_button, bookmark_button, listen_button, themes, languages }) {
+                item.DisplayStyle = ToolStripItemDisplayStyle.Image;
+                item.Padding = new Padding (9, 8, 9, 8);
+            }
+            themes.ShowDropDownArrow = languages.ShowDropDownArrow = false;
+            // FRAMEWORK-GAP: GAP-021: a drop-down keeps room for its arrow even when it draws none; this takes it back.
+            themes.Padding = languages.Padding = new Padding (9, 8, -11, 8);
+            var tools = new ToolStripItem[] { typography_button, bookmark_button, listen_button, themes, languages };
+            foreach (var item in tools)
+                item.Alignment = ToolStripItemAlignment.Right;
+            tool_strip.Items.AddRange ([back_to_library, contents_button, notes_button, return_button, title_label, .. tools]);
             status_strip.Items.AddRange ([chapter_label, page_label, percent_label]);
 
             split.Panel2.Controls.Add (PageView);
@@ -128,6 +148,7 @@ namespace Majorsilence.Recital.UI
             Controls.Add (tts_bar);
             Controls.Add (tool_strip);
             Controls.Add (status_strip);
+            Controls.Add (progress_line);
 
             PageView.TurnRequested += (_, e) => operations.Run (() => TurnAsync (e.Turn));
             PageView.CenterTapped += (_, _) => ToggleChrome ();
@@ -416,15 +437,22 @@ namespace Majorsilence.Recital.UI
             var height = ClientSize.Height;
             var narrow = IsNarrow;
             var bars = ChromeVisible;
-            var top = tool_strip.PreferredSize.Height;
-            var bottom = status_strip.PreferredSize.Height;
+            var top = BarHeight;
+            var bottom = FooterHeight;
 
             tool_strip.Visible = bars;
             status_strip.Visible = bars;
             tool_strip.SetBounds (0, 0, width, top);
             status_strip.SetBounds (0, height - bottom, width, bottom);
+            progress_line.Visible = bars;
+            progress_line.SetBounds (0, height - bottom - 2, width, 2);
+            // A phone has no room for the title between the buttons.
+            title_label.Visible = !narrow;
+            // FRAMEWORK-GAP: GAP-020: the status strip does not stretch a Spring label here, so the chapter gets what is left.
+            chapter_label.AutoSize = false;
+            chapter_label.Width = Math.Max (60, width - 190);
 
-            var bodyBounds = narrow ? new Rectangle (0, 0, width, height) : new Rectangle (0, top, width, Math.Max (0, height - top - bottom));
+            var bodyBounds = narrow ? new Rectangle (0, 0, width, height) : new Rectangle (0, top, width, Math.Max (0, height - top - bottom - 2));
             body.Bounds = bodyBounds;
 
             if (narrow) {
@@ -451,6 +479,7 @@ namespace Majorsilence.Recital.UI
 
             tool_strip.BringToFront ();
             status_strip.BringToFront ();
+            progress_line.BringToFront ();
             if (note_editor.Visible) {
                 note_editor.PlaceIn (body.Bounds);
                 note_editor.BringToFront ();
@@ -458,7 +487,8 @@ namespace Majorsilence.Recital.UI
             if (highlight_bar.Visible)
                 highlight_bar.BringToFront ();
             if (tts_bar.Visible) {
-                var size = tts_bar.PreferredSize;
+                tts_bar.Compact = narrow;
+                var size = new Size (width, tts_bar.Height);
                 // Above the status bar; on a phone at the bottom even when the other bars are hidden.
                 var y = height - (bars ? bottom : 0) - size.Height;
                 tts_bar.SetBounds (0, Math.Max (0, y), width, size.Height);
@@ -480,21 +510,22 @@ namespace Majorsilence.Recital.UI
         {
             Strings.CurrentLanguage = preferences.Language;
 
-            back_to_library.Text = Strings.Get ("Library");
+            back_to_library.Text = back_to_library.ToolTipText = Strings.Get ("Library");
             return_button.Text = Strings.Get ("Back");
             return_button.ToolTipText = Strings.Get ("ReturnFromLinkTooltip");
-            contents_button.Text = Strings.Get ("Contents");
+            contents_button.Text = contents_button.ToolTipText = Strings.Get ("Contents");
             notes_button.Text = Strings.Get ("Notes");
             notes_button.ToolTipText = Strings.Get ("NotesTooltip");
             bookmark_button.Text = Strings.Get ("Bookmark");
             listen_button.Text = Strings.Get ("Listen");
             listen_button.ToolTipText = Strings.Get ("ListenTooltip");
-            themes.Text = Strings.Get ("Theme");
+            themes.Text = themes.ToolTipText = Strings.Get ("Theme");
             foreach (ToolStripMenuItem item in themes.DropDownItems)
                 item.Text = Strings.ThemeName ((ThemeKind)item.Tag!);
-            languages.Text = Strings.Get ("Language");
+            languages.Text = languages.ToolTipText = Strings.Get ("Language");
 
             notes.ApplyLanguage ();
+            typography_button.ToolTipText = Strings.Get ("TextSize");
             typography.ApplyLanguage ();
             highlight_bar.ApplyLanguage ();
             note_editor.ApplyLanguage ();
@@ -569,6 +600,7 @@ namespace Majorsilence.Recital.UI
             chapter_label.Text = session.CurrentTocEntry ()?.Title ?? book.Title;
             page_label.Text = string.Format (CultureInfo.CurrentCulture, Strings.Get ("PageOfPages"), session.PageIndex + 1, session.Chapter.Pages.Count);
             percent_label.Text = session.Locator.Percent.ToString ("P0", CultureInfo.CurrentCulture);
+            progress_line.Value = session.Locator.Percent;
             return_button.Visible = session.CanReturn;
             if (side_content == contents)
                 SelectCurrentContentsEntry ();
@@ -869,6 +901,9 @@ namespace Majorsilence.Recital.UI
             var bookmarked = session.BookmarkOnPage (annotations) is not null;
             PageView.Bookmarked = bookmarked;
             bookmark_button.Checked = bookmarked;
+            var ribbon = bookmarked ? ToolbarIcons.Kind.Bookmark : ToolbarIcons.Kind.BookmarkOutline;
+            bookmark_button.Tag = ribbon;
+            bookmark_button.Image = ToolbarIcons.Draw (ribbon, Palette.Current.Text);
             bookmark_button.ToolTipText = Strings.Get (bookmarked ? "RemoveBookmark" : "BookmarkThisPage");
         }
 

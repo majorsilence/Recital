@@ -11,8 +11,14 @@ namespace Majorsilence.Recital.UI
     /// </summary>
     public class AnnotationsPanel : UserControl
     {
-        private readonly TreeView tree = new () { Dock = DockStyle.Fill, ShowLines = false, FullRowSelect = true, HideSelection = false };
-        private readonly ToolStrip tool_strip = new () { Dock = DockStyle.Top, GripStyle = ToolStripGripStyle.Hidden };
+        private readonly TreeView tree = new () { Dock = DockStyle.Fill, ShowLines = false, FullRowSelect = true, HideSelection = false, ItemHeight = 30, BorderStyle = BorderStyle.None };
+        private readonly ToolStrip tool_strip = new () {
+            Dock = DockStyle.Top,
+            AutoSize = false,
+            Height = 44,
+            GripStyle = ToolStripGripStyle.Hidden,
+            Padding = new Padding (8, 6, 8, 6),
+        };
         private readonly ToolStripButton export = new ();
         private readonly ToolStripButton copy = new ();
         private readonly Label empty = new () {
@@ -27,6 +33,7 @@ namespace Majorsilence.Recital.UI
         {
             export.Click += (_, _) => ExportRequested?.Invoke (this, EventArgs.Empty);
             copy.Click += (_, _) => CopyRequested?.Invoke (this, EventArgs.Empty);
+            export.Padding = copy.Padding = new Padding (10, 6, 10, 6);
             tool_strip.Items.AddRange ([export, copy]);
 
             var menu = new ContextMenuStrip ();
