@@ -109,7 +109,7 @@ namespace Majorsilence.Recital.Storage.OAuth
                 var body = await response.Content.ReadAsStringAsync (ct).ConfigureAwait (false);
                 JsonElement json;
                 try {
-                    json = JsonDocument.Parse (body).RootElement;
+                    json = JsonElement.Parse (body);
                 } catch (JsonException) {
                     throw (int)response.StatusCode >= 500
                         ? new StorageUnavailableException ($"{config.Name} sign-in service failed ({(int)response.StatusCode}).")
