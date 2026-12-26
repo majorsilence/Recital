@@ -139,10 +139,10 @@ namespace Majorsilence.Recital.Core.Reading
     /// <param name="OverrideBookColors">Draw all text in <paramref name="PageText"/>, ignoring the book's colours (dark themes).</param>
     public sealed record ReaderTheme (ThemeKind Kind, string Name, uint PageBackground, uint PageText, uint ChromeBackground, uint ChromeText, uint Accent, bool OverrideBookColors)
     {
-        public static readonly ReaderTheme Light = new (ThemeKind.Light, "Light", 0xFFFFFFFF, 0xFF1C1C1C, 0xFFF2F2F2, 0xFF1C1C1C, 0xFF2F6FB0, false);
-        public static readonly ReaderTheme Sepia = new (ThemeKind.Sepia, "Sepia", 0xFFF5ECD7, 0xFF4B3A2A, 0xFFEADFC4, 0xFF4B3A2A, 0xFF9A5B2A, true);
-        public static readonly ReaderTheme Dark = new (ThemeKind.Dark, "Dark", 0xFF202124, 0xFFD8D8D8, 0xFF2B2C30, 0xFFE0E0E0, 0xFF7FB2E5, true);
-        public static readonly ReaderTheme Black = new (ThemeKind.Black, "Black", 0xFF000000, 0xFFBDBDBD, 0xFF0D0D0D, 0xFFC8C8C8, 0xFF7FB2E5, true);
+        public static readonly ReaderTheme Light = new (ThemeKind.Light, "Light", 0xFFFFFFFF, 0xFF1D1E22, 0xFFF7F7F9, 0xFF26272D, 0xFF4F56C8, false);
+        public static readonly ReaderTheme Sepia = new (ThemeKind.Sepia, "Sepia", 0xFFF8F1E1, 0xFF4B3A2A, 0xFFF1E8D3, 0xFF4B3A2A, 0xFFA0521F, true);
+        public static readonly ReaderTheme Dark = new (ThemeKind.Dark, "Dark", 0xFF18191D, 0xFFDADBE0, 0xFF222329, 0xFFE6E7EC, 0xFF97A0FF, true);
+        public static readonly ReaderTheme Black = new (ThemeKind.Black, "Black", 0xFF000000, 0xFFBDBDBD, 0xFF0E0E11, 0xFFC9CAD0, 0xFF97A0FF, true);
 
         public static IReadOnlyList<ReaderTheme> All { get; } = [Light, Sepia, Dark, Black];
 

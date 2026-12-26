@@ -14,29 +14,22 @@ namespace Majorsilence.Recital.UI
     {
         public static void Apply (Control root, ReaderTheme theme)
         {
-            var chromeBack = Colors.FromArgb (theme.ChromeBackground);
-            var chromeText = Colors.FromArgb (theme.ChromeText);
-            var accent = Colors.FromArgb (theme.Accent);
+            var palette = Palette.From (theme);
+            var chromeBack = palette.Chrome;
+            var chromeText = palette.Text;
             // Inputs and lists sit on the page colour, which reads as "content" against the chrome.
-            var inputBack = Colors.FromArgb (theme.PageBackground);
+            var inputBack = palette.Surface;
             var inputText = Colors.FromArgb (theme.PageText);
 
             // A hovered, open or checked toolbar item is drawn in this shared style, light grey by
             // default: unreadable under light text on a dark strip. The app shows one theme at a time.
-            var hover = Colors.Mix (chromeBack, chromeText, 0.22f);
+            var hover = palette.Hover;
             ToolBar.DefaultItemHoverStyle.BackgroundColor = new SkiaSharp.SKColor (hover.R, hover.G, hover.B, hover.A);
 
-            // RecitalToolStripRenderer paints a hovered item's pill in this subtler tint, and a
-            // checked/open one in the theme's own accent — the same colour the bookmark ribbon and
-            // highlights use, so "this panel is open" reads as the one consistent signal across the
-            // app. Set on ToolStripManager (process-wide, like the rest of Majorsilence.Forms'
-            // ToolStrip state — see the UI test assembly's DisableTestParallelization) so every strip,
-            // including the pop-up menus a ToolStripDropDownButton opens, picks it up without being
-            // wired one by one.
-            ToolStripManager.Renderer = new RecitalToolStripRenderer {
-                HoverColor = Colors.Mix (chromeBack, chromeText, 0.10f),
-                PressedColor = Colors.Mix (chromeBack, accent, 0.30f),
-            };
+            // Set on ToolStripManager (process-wide, like the rest of Majorsilence.Forms' ToolStrip state —
+            // see the UI test assembly's DisableTestParallelization) so every strip, including the pop-up
+            // menus a ToolStripDropDownButton opens, picks it up without being wired one by one.
+            ToolStripManager.Renderer = new RecitalToolStripRenderer (palette);
 
             Walk (root);
 
@@ -48,8 +41,9 @@ namespace Majorsilence.Recital.UI
                         strip.ForeColor = chromeText;
                         foreach (var item in strip.Items.OfType<ToolStripItem> ()) {
                             // The highlight bar's colour swatches keep their own colour.
+                            var ink = item.Name == RecitalToolStripRenderer.Primary ? palette.OnAccent : chromeText;
                             if (item.Name?.StartsWith ("color-", StringComparison.Ordinal) != true)
-                                item.ForeColor = chromeText;
+                                item.ForeColor = ink;
                             if (item is ToolStripControlHost { Control: { } hosted }) {
                                 hosted.BackColor = inputBack;
                                 hosted.ForeColor = inputText;
@@ -58,11 +52,14 @@ namespace Majorsilence.Recital.UI
                             // reading-aloud bar's Play/Pause button, which retags itself as it toggles)
                             // get it redrawn in the chrome's own text colour.
                             if (item.Tag is ToolbarIcons.Kind icon)
-                                item.Image = ToolbarIcons.Draw (icon, chromeText);
+                                item.Image = ToolbarIcons.Draw (icon, ink);
                         }
                         break;
+                    case ProgressLine line:
+                        line.BackColor = chromeBack;
+                        break;
                     case SplitContainer split:
-                        split.SplitterColor = Colors.Mix (chromeBack, chromeText, 0.15f);
+                        split.SplitterColor = palette.Border;
                         break;
                     case TextBoxBase or ComboBox or NumericUpDown or ListView or TreeView or ListBox:
                         control.BackColor = inputBack;
@@ -71,8 +68,12 @@ namespace Majorsilence.Recital.UI
                         // with no ForeColor of its own draws in a fixed framework default, not the
                         // control's ambient ForeColor just set above — invisible against a page colour
                         // dark enough to collide with that default (Black theme). Set explicitly instead.
-                        if (control is TreeView tree)
+                        if (control is TreeView tree) {
                             SetNodeForeColor (tree.Nodes, inputText);
+                            // The framework's own selection grey is unreadable under a dark theme's text.
+                            if (tree.Style is TreeView.TreeViewControlStyle style)
+                                style.SelectedItemBackgroundColor = Palette.Sk (palette.AccentSoft);
+                        }
                         else if (control is ListView list)
                             foreach (ListViewItem item in list.Items) {
                                 item.ForeColor = inputText;

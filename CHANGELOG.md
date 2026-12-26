@@ -2,6 +2,11 @@
 
 ## Unreleased: Phase 10 started
 
+- A redesigned interface (D-035): chrome, menus and the window caption follow the reading theme; icon
+  toolbars; a library with cover cards, authors, progress and a "Continue reading" card; a progress line
+  in the reader; a reading-aloud bar that fits on a phone. GAP-019 to GAP-022 logged. "Continue reading"
+  is machine-translated like the other strings. Linux baselines and screenshots redrawn.
+
 - UI localization (D-034): the interface itself — toolbar, menus, dialogs, status lines — now has text
   for English, Spanish, French, German, Simplified Chinese, Swahili, Portuguese, Japanese, Russian, Hindi
   and Arabic, machine-translated and flagged for a native-speaker pass before a real release relies on

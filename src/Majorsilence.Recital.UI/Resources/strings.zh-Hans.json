@@ -75,6 +75,7 @@
   "Search": "搜索",
   "SearchTooltip": "按书名和作者搜索",
   "Open": "打开",
+  "ContinueReading": "继续阅读",
   "LibraryEmpty": "你的书库是空的。\n导入一本 EPUB，或将其拖放到此处，即可开始阅读。",
   "ColumnTitle": "书名",
   "ColumnAuthor": "作者",

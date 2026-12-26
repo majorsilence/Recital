@@ -82,7 +82,7 @@ namespace Majorsilence.Recital.Layout.Tests
                 Write (json, children[i], depth + 1);
                 json.Append (i < children.Count - 1 ? ",\n" : "\n");
             }
-            json.Append (new string (' ', depth * 2)).Append ("] }");
+            json.Append (' ', depth * 2).Append ("] }");
         }
 
         private static string Kind (Box box) => box switch {

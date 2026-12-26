@@ -337,6 +337,37 @@ Phase 5 (sync engine, sync folder menu, folder picker) found no new gaps. Phase 
   `control.ForeColor` (when not empty) before `Theme.ForegroundColor`, as the equivalent `BackColor`
   logic already does for the control's own background fill.
 
+## GAP-019: A scroll bar with the upstream look ignores the theme
+
+- **Found:** 2026-12-25, the UI redesign, Headless renders of the Dark theme.
+- **Actual:** `ScrollBarRenderer.RenderUpstream` paints fixed colours (`ScrollBar.UpstreamTrack`,
+  `0xF0F0F0`, and a white edge), so the Contents tree has a near-white scroll bar on a dark panel. The
+  fields are internal, and `ScrollBar.DefaultStyle` is not read on that path.
+- **Severity:** cosmetic.
+- **Workaround:** none.
+- **Proposed fix:** take the track, edge and thumb from the style or `Theme` when an application has set them.
+
+## GAP-020: `StatusStrip` does not stretch a `Spring` label
+
+- **Found:** the redesign; also visible in earlier screenshots as a truncated chapter title.
+- **Actual:** a `ToolStripStatusLabel` with `Spring = true` keeps a narrow width.
+- **Workaround:** `ReaderView.ArrangeChildren` sets the chapter label's width from the window's.
+
+## GAP-021: A drop-down button reserves arrow space when `ShowDropDownArrow` is false
+
+- **Found:** the redesign's icon-only drop-downs.
+- **Actual:** `ToolBarRenderer` draws no arrow, but still adds and subtracts the arrow gutter because
+  `item.HasItems`, so the icon sits off centre in a wide button.
+- **Workaround:** a negative right `Padding` on those items.
+- **Proposed fix:** apply `ShowsDropDownArrow` to the gutter too.
+
+## GAP-022: Caption buttons keep their old colours after a theme change
+
+- **Found:** the redesign: after switching to Dark, the minimise, maximise and close glyphs stayed dark.
+- **Actual:** the buttons are not repainted when `Theme.ForegroundColorOnAccent` changes, and
+  invalidating the title bar does not reach them.
+- **Workaround:** `MainForm.ApplyTheme` hides and shows them.
+
 ### GAP-014 follow-up (2026-10-20)
 
 Headless Brave (Chromium) runs the browser head and logs its console (`--headless=new --enable-logging=stderr`).

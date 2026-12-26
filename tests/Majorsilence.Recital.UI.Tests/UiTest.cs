@@ -22,6 +22,8 @@ namespace Majorsilence.Recital.UI.Tests
             environment = HeadlessTestEnvironment.Use ();
             // So an await in an event handler resumes on this thread; Pump drains what the context posts.
             context = HeadlessRenderer.UseSynchronizationContext ();
+            // Process-wide: a localization test must not leave the next one in Spanish.
+            Localization.Strings.CurrentLanguage = "en";
         }
 
         public static string Corpus (string file) => Path.Combine (AppContext.BaseDirectory, "corpus", file);

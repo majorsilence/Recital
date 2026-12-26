@@ -9,11 +9,15 @@ Recital is also a deliberate workout for Majorsilence.Forms: every framework rou
 logged in [docs/FRAMEWORK_GAPS.md](docs/FRAMEWORK_GAPS.md).
 
 <p>
+  <img src="docs/screenshots/library.png" alt="The library: a Continue reading card above four book covers" width="49%">
+  <img src="docs/screenshots/library-dark.png" alt="The same library in the dark theme" width="49%">
+</p>
+<p>
   <img src="docs/screenshots/reader-sepia.png" alt="Moby-Dick open at chapter 1 in the sepia theme, with the contents beside it" width="66%">
   <img src="docs/screenshots/reader-dark-phone.png" alt="The Adventures of Sherlock Holmes in the dark theme at phone size" width="24%">
 </p>
 <p>
-  <img src="docs/screenshots/library.png" alt="The library: four Project Gutenberg books with their covers" width="66%">
+  <img src="docs/screenshots/reader-typography.png" alt="The reader with the text settings panel open" width="66%">
 </p>
 
 Screenshots are Headless renders of Project Gutenberg books from the test corpus;

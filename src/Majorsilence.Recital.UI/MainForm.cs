@@ -438,10 +438,23 @@ namespace Majorsilence.Recital.UI
         private void ApplyTheme ()
         {
             var theme = ReaderTheme.For (Preferences.Theme);
-            BackColor = Colors.FromArgb (theme.ChromeBackground);
-            ForeColor = Colors.FromArgb (theme.ChromeText);
+            var palette = Palette.Use (theme);
+            BackColor = palette.Chrome;
+            ForeColor = palette.Text;
+            // The caption blends into the toolbar under it.
+            TitleBar.Style.BackgroundColor = Palette.Sk (palette.Chrome);
+            TitleBar.Style.ForegroundColor = Palette.Sk (palette.Text);
+            TitleBar.Invalidate ();
+            // FRAMEWORK-GAP: GAP-022: the caption buttons keep their own cached pictures; re-showing them repaints the glyphs.
+            if (TitleBar.AllowMinimize) {
+                TitleBar.AllowMinimize = TitleBar.AllowMaximize = false;
+                TitleBar.AllowMinimize = TitleBar.AllowMaximize = true;
+                TitleBar.AllowClose = false;
+                TitleBar.AllowClose = true;
+            }
+            Style.Border.Color = Palette.Sk (palette.Border);
             if (Library is not null)
-                Library.Accent = Colors.FromArgb (theme.Accent);
+                Library.Accent = palette.Accent;
 
             // A form is a window here, not a Control, so the walk starts at its children.
             foreach (Control child in Controls)

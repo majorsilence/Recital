@@ -636,3 +636,19 @@ English; translating those would mean Core depending on UI's `Strings`, the wron
 - **Not done:** right-to-left layout. Arabic's own text shapes correctly (HarfBuzz), but the toolbar and
   reading direction stay left-to-right; mirroring the chrome is out of scope for this pass.
 
+
+## D-035: A modern interface, still in Majorsilence.Forms (2026-12-25)
+
+The interface looked like a 2005 desktop utility: a blue caption, a grey strip of text buttons, a plain
+grid. It was redesigned without replacing any framework control, so the same code runs on every head.
+
+- **One palette** (`Palette`), derived from the five colours of a `ReaderTheme`, and pushed into the
+  framework's `Theme` so menus, inputs, buttons and the caption follow the reader's theme.
+- **Toolbars** are flat with a hairline. The reader's buttons are icons with tooltips. Each keeps its
+  name as `Text`, so accessibility and tests still find it. The library has one filled button, Import.
+- **Library:** a heading and search box, cover tiles with a shadow, title, author and progress, and a
+  "Continue reading" card for the most recent unfinished book (hidden while searching, in the list view
+  and in short windows).
+- **Reader:** a progress line over the footer. Below 640 px the title hides and the reading-aloud bar
+  shows icons only, so all of it fits on a phone.
+- **Theme colours** changed to a neutral chrome with an indigo accent (rust for Sepia).

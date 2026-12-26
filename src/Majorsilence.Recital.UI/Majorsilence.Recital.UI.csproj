@@ -38,4 +38,8 @@
     <AssemblyMetadata Include="RecitalOneDriveClientId" Value="$(RecitalOneDriveClientId)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Majorsilence.Recital.UI.Tests" />
+  </ItemGroup>
+
 </Project>
