@@ -104,6 +104,13 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The runner image also carries SDK 11, which would win over 10.0.x, and a 10.0 workload set installs only
+      # under SDK 10. Written here rather than committed, so it binds this job and nobody's local build.
+      - name: Use SDK 10
+        run: |
+          echo '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
+          dotnet --version
+
       # Pinned to workload set 10.0.401 like Majorsilence.Forms' CI: later sets bring .NET for iOS 27,
       # which needs an Xcode the macOS runner image does not ship yet.
       - name: Install ios workload
