@@ -662,4 +662,13 @@ grid. It was redesigned without replacing any framework control, so the same cod
 - **Toolbar and status text** is set to 10.5pt per strip: the framework now draws items of a strip with no
   font of its own in the 9pt system menu font.
 - **Contents and Notes** can now scroll sideways to titles that were cut off before. Kept.
-- **Read-aloud** still uses Recital's own `IAudioOutput`, not the new `Media.AudioStream` (GAP-013).
+
+## D-037: Desktop read-aloud plays through `AudioStream` (2026-12-27)
+
+`AudioStreamOutput` implements `IAudioOutput` over `Majorsilence.Forms.Media.AudioStream`, replacing Recital's
+waveOut, pipe and afplay outputs (GAP-013). `IAudioOutput` stays: Android and iOS bring their own, which
+`AudioStream` does not cover. `Tts.Platform` now references Majorsilence.Forms.
+
+- **Silent failure:** an `AudioStream` whose device will not open discards audio; the adapter raises an
+  `IOException` instead, so reading aloud reports it rather than waiting forever.
+- **Lost:** the stream's name and media role in Linux volume mixers (GAP-023).
