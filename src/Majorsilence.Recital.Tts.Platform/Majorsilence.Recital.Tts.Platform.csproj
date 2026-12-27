@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The OS voices and audio outputs (plan 3.3): speech-dispatcher (Linux, over its SSIP socket), SAPI
-       (Windows, System.Speech), say (macOS); a pipe to PipeWire/PulseAudio, waveOut, afplay. -->
+       (Windows, System.Speech), say (macOS); and audio output through Majorsilence.Forms' AudioStream. -->
 
   <PropertyGroup>
     <TargetFramework>$(_TargetFramework)</TargetFramework>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Majorsilence.Forms" />
     <PackageReference Include="System.Speech" />
   </ItemGroup>
 

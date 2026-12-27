@@ -100,9 +100,9 @@ namespace Majorsilence.Recital.Tts.Platform
                 engines.Add (new AudioTtsEngine (new Kokoro.KokoroSynthesizer (kokoro), output, mobile ? cache : null));
             }
             if (OperatingSystem.IsWindows ())
-                engines.Add (new AudioTtsEngine (new SapiSynthesizer (), WindowsOutput, cache));
-            else if (OperatingSystem.IsMacOS () && File.Exists ("/usr/bin/say") && AfplayAudioOutput.IsAvailable ())
-                engines.Add (new AudioTtsEngine (new MacSaySynthesizer (), MacOutput, cache));
+                engines.Add (new AudioTtsEngine (new SapiSynthesizer (), output!, cache));
+            else if (OperatingSystem.IsMacOS () && File.Exists ("/usr/bin/say") && output is not null)
+                engines.Add (new AudioTtsEngine (new MacSaySynthesizer (), output, cache));
             else if (SpeechDispatcherEngine.IsAvailable ())
                 engines.Add (new SpeechDispatcherEngine ());
             return engines;
@@ -147,22 +147,9 @@ namespace Majorsilence.Recital.Tts.Platform
         /// <summary>This OS's audio output for engines that make audio, or null where there is none yet.</summary>
         public static Func<IAudioOutput>? AudioOutputFactory ()
         {
-            if (OperatingSystem.IsWindows ())
-                return WindowsOutput;
-            if (OperatingSystem.IsMacOS () && AfplayAudioOutput.IsAvailable ())
-                return MacOutput;
-            if (OperatingSystem.IsLinux () && PipeAudioOutput.IsAvailable ())
-                return LinuxOutput;
+            if (AudioStreamOutput.IsAvailable ())
+                return () => new AudioStreamOutput ();
             return null;
         }
-
-        [System.Runtime.Versioning.SupportedOSPlatform ("windows")]
-        private static WaveOutAudioOutput WindowsOutput () => new ();
-
-        [System.Runtime.Versioning.SupportedOSPlatform ("macos")]
-        private static AfplayAudioOutput MacOutput () => new ();
-
-        [System.Runtime.Versioning.SupportedOSPlatform ("linux")]
-        private static PipeAudioOutput LinuxOutput () => new ();
     }
 }

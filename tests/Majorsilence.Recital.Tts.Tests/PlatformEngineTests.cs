@@ -52,12 +52,10 @@ namespace Majorsilence.Recital.Tts.Tests
         }
 
         [Fact (Timeout = 60_000)]
-        public async Task ThePipeOutputPlaysInRealTimeAndPauses ()
+        public async Task TheStreamOutputPlaysInRealTimeAndPauses ()
         {
-            Assert.SkipUnless (Enabled && OperatingSystem.IsLinux () && PipeAudioOutput.IsAvailable (), "Set RECITAL_TEST_SPEECH=1 on a Linux desktop with pw-cat, pacat or aplay.");
-            if (!OperatingSystem.IsLinux ())
-                return;
-            await using var output = new PipeAudioOutput ();
+            Assert.SkipUnless (Enabled && AudioStreamOutput.IsAvailable (), "Set RECITAL_TEST_SPEECH=1 on a desktop with audio output.");
+            await using var output = new AudioStreamOutput ();
             await output.StartAsync (PcmFormat.Speech, Ct);
             // Writing waits while the player's pipe is full (the player reads as it plays), so it runs in the background.
             var clock = System.Diagnostics.Stopwatch.StartNew ();
