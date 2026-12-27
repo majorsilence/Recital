@@ -48,7 +48,9 @@ namespace Majorsilence.Recital.Android
                         OpenedBooks.Attach (form);
                         return form;
                     });
-                    return ((ISingleViewApplicationLifetime) ApplicationLifetime!).MainView!;
+                    return ApplicationLifetime is ISingleViewApplicationLifetime singleView
+                        ? singleView.MainView!
+                        : throw new InvalidOperationException ("The Android lifetime has no single view to show the form in.");
                 };
             }
 
