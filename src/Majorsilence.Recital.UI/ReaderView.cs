@@ -131,8 +131,6 @@ namespace Majorsilence.Recital.UI
                 item.Padding = new Padding (9, 8, 9, 8);
             }
             themes.ShowDropDownArrow = languages.ShowDropDownArrow = false;
-            // FRAMEWORK-GAP: GAP-021: a drop-down keeps room for its arrow even when it draws none; this takes it back.
-            themes.Padding = languages.Padding = new Padding (9, 8, -11, 8);
             var tools = new ToolStripItem[] { typography_button, bookmark_button, listen_button, themes, languages };
             foreach (var item in tools)
                 item.Alignment = ToolStripItemAlignment.Right;
@@ -448,10 +446,6 @@ namespace Majorsilence.Recital.UI
             progress_line.SetBounds (0, height - bottom - 2, width, 2);
             // A phone has no room for the title between the buttons.
             title_label.Visible = !narrow;
-            // FRAMEWORK-GAP: GAP-020: the status strip does not stretch a Spring label here, so the chapter gets what is left.
-            chapter_label.AutoSize = false;
-            chapter_label.Width = Math.Max (60, width - 190);
-
             var bodyBounds = narrow ? new Rectangle (0, 0, width, height) : new Rectangle (0, top, width, Math.Max (0, height - top - bottom - 2));
             body.Bounds = bodyBounds;
 
@@ -1013,14 +1007,14 @@ namespace Majorsilence.Recital.UI
                     .ToList ();
             }
             foreach (var entry in entries)
-                contents.Nodes.Add (Node (entry, contents.ForeColor));
+                contents.Nodes.Add (Node (entry));
             contents.ExpandAll ();
 
-            static TreeNode Node (TocEntry entry, Color foreColor)
+            static TreeNode Node (TocEntry entry)
             {
-                var node = new TreeNode (entry.Title) { Tag = entry, ForeColor = foreColor };
+                var node = new TreeNode (entry.Title) { Tag = entry };
                 foreach (var child in entry.Children)
-                    node.Nodes.Add (Node (child, foreColor));
+                    node.Nodes.Add (Node (child));
                 return node;
             }
         }

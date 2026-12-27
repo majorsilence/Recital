@@ -442,17 +442,10 @@ namespace Majorsilence.Recital.UI
             BackColor = palette.Chrome;
             ForeColor = palette.Text;
             // The caption blends into the toolbar under it.
-            TitleBar.Style.BackgroundColor = Palette.Sk (palette.Chrome);
-            TitleBar.Style.ForegroundColor = Palette.Sk (palette.Text);
+            TitleBar.Style.BackgroundColor = palette.Chrome;
+            TitleBar.Style.ForegroundColor = palette.Text;
             TitleBar.Invalidate ();
-            // FRAMEWORK-GAP: GAP-022: the caption buttons keep their own cached pictures; re-showing them repaints the glyphs.
-            if (TitleBar.AllowMinimize) {
-                TitleBar.AllowMinimize = TitleBar.AllowMaximize = false;
-                TitleBar.AllowMinimize = TitleBar.AllowMaximize = true;
-                TitleBar.AllowClose = false;
-                TitleBar.AllowClose = true;
-            }
-            Style.Border.Color = Palette.Sk (palette.Border);
+            Style.Border.Color = palette.Border;
             if (Library is not null)
                 Library.Accent = palette.Accent;
 

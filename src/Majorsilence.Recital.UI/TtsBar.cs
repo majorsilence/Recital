@@ -78,6 +78,7 @@ namespace Majorsilence.Recital.UI
                 sleep.DropDownItems.Add (item);
             }
             UpdateSpeed ();
+            ThemePainter.UseStripFont (this);
             Items.AddRange ([back, play, forward, stop, new ToolStripSeparator (), engine, voice, speed, sleep, new ToolStripSeparator (), status, close]);
             close.Alignment = ToolStripItemAlignment.Right;
             close.DisplayStyle = ToolStripItemDisplayStyle.Image;
@@ -123,8 +124,6 @@ namespace Majorsilence.Recital.UI
                     if (item is not ToolStripSeparator)
                         item.Padding = value ? new Padding (7, 8, 7, 8) : new Padding (8, 8, 8, 8);
                 if (value) {
-                    // FRAMEWORK-GAP: GAP-021: without an arrow a drop-down still keeps room for one; this takes it back.
-                    engine.Padding = voice.Padding = sleep.Padding = new Padding (7, 8, -13, 8);
                     speed.Padding = new Padding (4, 8, 4, 8);
                 }
             }
@@ -248,7 +247,7 @@ namespace Majorsilence.Recital.UI
                 var size = base.GetPreferredSize (proposedSize);
                 if (Owner is not { } strip)
                     return size;
-                var extra = TextRenderer.MeasureText (Strings.Get ("Pause"), strip).Width - TextRenderer.MeasureText (Text, strip).Width;
+                var extra = TextRenderer.MeasureText (Strings.Get ("Pause"), strip.Font).Width - TextRenderer.MeasureText (Text, strip.Font).Width;
                 return extra > 0 ? size with { Width = size.Width + extra } : size;
             }
         }

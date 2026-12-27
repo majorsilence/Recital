@@ -249,13 +249,14 @@ namespace Majorsilence.Recital.UI
             var width = 18f;
             var height = 30f;
             var right = Width - Math.Max (12, page_settings!.MarginRight / 2);
-            using var path = new SKPath ();
-            path.MoveTo (right - width, 0);
-            path.LineTo (right, 0);
-            path.LineTo (right, height);
-            path.LineTo (right - width / 2, height - 7);
-            path.LineTo (right - width, height);
-            path.Close ();
+            using var builder = new SKPathBuilder ();
+            builder.MoveTo (right - width, 0);
+            builder.LineTo (right, 0);
+            builder.LineTo (right, height);
+            builder.LineTo (right - width / 2, height - 7);
+            builder.LineTo (right - width, height);
+            builder.Close ();
+            using var path = builder.Detach ();
             using var paint = new SKPaint { IsAntialias = true, Color = new SKColor (0xFFC0392B) };
             canvas.DrawPath (path, paint);
         }
