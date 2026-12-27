@@ -102,7 +102,7 @@ and headless Brave for logs and timings). iOS still only builds in CI.
   - measured captions lost a pixel at 2.625 and wrapped.
 
   PRs #509 and #510 fix these. With both built into local packages, the menus, the confirmation dialog and
-  the captions were all checked on the emulator. Both shipped in Forms 26.11.8; Recital now pins 26.11.14.
+  the captions were all checked on the emulator. Both shipped in Forms 26.11.8; Recital now pins 26.13.0.
 - **GAP-017** (a menu rebuilt from its own item's Click came out too narrow) was traced to the same
   framework and fixed there too (PR #511, also in 26.11.8).
 - These three (GAP-015, GAP-016, GAP-017) and GAP-012 (`SaveFileDialog` on phones and in the browser,

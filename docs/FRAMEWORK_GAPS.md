@@ -24,12 +24,16 @@ Phase 5 (sync engine, sync folder menu, folder picker) found no new gaps. Phase 
 | GAP-010 | `SplitContainer.Panel1Collapsed` leaves the splitter bar showing | all | minor | Fixed in 26.11.6 by [Forms PR #482](https://github.com/majorsilence/Majorsilence.Forms/pull/482); Recital's workaround removed |
 | GAP-011 | `Application.SetDefaultFont` does not change the typeface controls draw with | all | minor | Fixed in 26.11.6 by [Forms PR #483](https://github.com/majorsilence/Majorsilence.Forms/pull/483); Recital's workaround removed |
 | GAP-012 | `SaveFileDialog` returns a path only; mobile and browser save pickers give nothing writable | Avalonia Android, iOS, Browser | major (export on mobile/browser) | Fixed in 26.11.14 by [Forms PR #512](https://github.com/majorsilence/Majorsilence.Forms/pull/512) (`SaveFileDialog.OpenFileAsync`); Recital pins 26.11.14 and exports to file everywhere |
-| GAP-013 | No streaming audio output on the desktop backends (gapless PCM with a play position) | Avalonia desktop | scope (major for reading aloud) | Open; Recital has an `IAudioOutput` per OS |
+| GAP-013 | No streaming audio output on the desktop backends (gapless PCM with a play position) | Avalonia desktop | scope (major for reading aloud) | `Media.AudioStream` added in 26.13.0 by [Forms PR #877](https://github.com/majorsilence/Majorsilence.Forms/pull/877) (desktop only); Recital has not switched and keeps its `IAudioOutput` per OS |
 | GAP-014 | The browser head starts but draws nothing in headless Firefox; a start-up call blocks the main thread over 10 s | Avalonia Browser | Low: headless Firefox only | Resolved: it draws in Brave (checked by hand 2026-10-18), and headless Brave starts it in about 1.3 s (2026-10-20); the 10 s call was headless Firefox's |
 | GAP-015 | Tool strip drop-down menus never appear on Android (single-view host) | Avalonia single-view (Android, iOS; browsers above a pixel ratio of 1) | major (Theme, Engine, Voice and speed menus on phones) | Fixed in 26.11.14 by [Forms PR #509](https://github.com/majorsilence/Majorsilence.Forms/pull/509); Recital pins 26.11.14 |
 | GAP-016 | Tool strip captions wrap their last letter at fractional scales ("Bookmar" over "k") | All Avalonia heads at a fractional scale (phones at 2.625) | minor (looks broken on phones) | Fixed in 26.11.14 by [Forms PR #510](https://github.com/majorsilence/Majorsilence.Forms/pull/510); Recital pins 26.11.14 |
 | GAP-017 | A tool strip drop-down reopened on Android can come out only as wide as its button, cutting its items off | Avalonia Android (single view) | minor (labels cut, items still work) | Fixed in 26.11.14 by [Forms PR #511](https://github.com/majorsilence/Majorsilence.Forms/pull/511); Recital pins 26.11.14 |
-| GAP-018 | An unselected `TreeView` node or `ListView` item/sub-item with no colour of its own draws in a fixed framework default, not the control's own `ForeColor` | all | major (Black theme: Contents, Notes and the library's Details view go unreadable) | Open; Recital sets every node's and item's `ForeColor` explicitly, both when the theme changes (`ThemePainter`) and when it creates them (`ReaderView.FillContents`, `AnnotationsPanel.Show`, `LibraryView.ShowBooks`) |
+| GAP-018 | An unselected `TreeView` node or `ListView` item/sub-item with no colour of its own draws in a fixed framework default, not the control's own `ForeColor` | all | major (Black theme: Contents, Notes and the library's Details view go unreadable) | Fixed in 26.13.0 by [Forms PR #877](https://github.com/majorsilence/Majorsilence.Forms/pull/877); Recital's workaround removed |
+| GAP-019 | A scroll bar with the upstream look ignores the theme | all | cosmetic | Fixed in 26.13.0 by [Forms PR #877](https://github.com/majorsilence/Majorsilence.Forms/pull/877) |
+| GAP-020 | A `StatusStrip` label that is not `Spring` takes a fixed 120px, squeezing the `Spring` one | all | minor | Fixed in 26.13.0 by [Forms PR #877](https://github.com/majorsilence/Majorsilence.Forms/pull/877); Recital's workaround removed |
+| GAP-021 | A drop-down button reserves arrow space when `ShowDropDownArrow` is false | all | minor | Fixed in 26.13.0 by [Forms PR #877](https://github.com/majorsilence/Majorsilence.Forms/pull/877); Recital's workaround removed |
+| GAP-022 | Caption buttons keep their old colours after a theme change | all | minor | Fixed in 26.13.0 by [Forms PR #855](https://github.com/majorsilence/Majorsilence.Forms/pull/855); Recital's workaround removed |
 
 ---
 
@@ -347,11 +351,13 @@ Phase 5 (sync engine, sync folder menu, folder picker) found no new gaps. Phase 
 - **Workaround:** none.
 - **Proposed fix:** take the track, edge and thumb from the style or `Theme` when an application has set them.
 
-## GAP-020: `StatusStrip` does not stretch a `Spring` label
+## GAP-020: A `StatusStrip` label that is not `Spring` takes a fixed 120px
 
 - **Found:** the redesign; also visible in earlier screenshots as a truncated chapter title.
-- **Actual:** a `ToolStripStatusLabel` with `Spring = true` keeps a narrow width.
-- **Workaround:** `ReaderView.ArrangeChildren` sets the chapter label's width from the window's.
+- **Actual:** the `Spring` chapter title was cut short. First logged as `Spring` not stretching, which was
+  wrong: it did stretch, into what was left after the page and percent labels had each taken a fixed 120px.
+- **Workaround:** none that worked. `ReaderView.ArrangeChildren` set the chapter label's width, which a
+  `Spring` label ignores.
 
 ## GAP-021: A drop-down button reserves arrow space when `ShowDropDownArrow` is false
 

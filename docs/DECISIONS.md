@@ -652,3 +652,14 @@ grid. It was redesigned without replacing any framework control, so the same cod
 - **Reader:** a progress line over the footer. Below 640 px the title hides and the reading-aloud bar
   shows icons only, so all of it fits on a phone.
 - **Theme colours** changed to a neutral chrome with an indigo accent (rust for Sepia).
+
+
+## D-036: Majorsilence.Forms 26.13.0 (2026-12-26)
+
+- **SkiaSharp 4.159.0 and Avalonia 12.2.2**, the versions the framework ships with. `SKCanvas` access moved
+  to the `Majorsilence.Forms.Skia` package, and theme and style colours are `System.Drawing.Color`.
+- **Workarounds removed** for GAP-018 to GAP-022 (FRAMEWORK_GAPS.md).
+- **Toolbar and status text** is set to 10.5pt per strip: the framework now draws items of a strip with no
+  font of its own in the 9pt system menu font.
+- **Contents and Notes** can now scroll sideways to titles that were cut off before. Kept.
+- **Read-aloud** still uses Recital's own `IAudioOutput`, not the new `Media.AudioStream` (GAP-013).

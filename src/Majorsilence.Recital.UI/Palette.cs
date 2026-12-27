@@ -33,8 +33,6 @@ namespace Majorsilence.Recital.UI
                 dark ? Colors.FromArgb (0xFF14151A) : Color.White);
         }
 
-        public static SkiaSharp.SKColor Sk (Color c) => new (c.R, c.G, c.B, c.A);
-
         /// <summary>
         /// Makes <paramref name="theme"/> the framework's theme too, so menus, inputs, buttons and the
         /// window's caption glyphs follow it instead of the framework's light blue one.
@@ -44,27 +42,26 @@ namespace Majorsilence.Recital.UI
             var p = Current = From (theme);
             Theme.BeginUpdate ();
             try {
-                Theme.BackgroundColor = Sk (p.Chrome);
-                Theme.ForegroundColor = Sk (p.Text);
+                Theme.BackgroundColor = p.Chrome;
+                Theme.ForegroundColor = p.Text;
                 // The caption buttons' glyphs and a hovered button's text are both drawn in this, over
                 // the chrome and over AccentColor: so AccentColor is the soft tint, not the accent.
-                Theme.ForegroundColorOnAccent = Sk (p.Text);
-                Theme.ForegroundDisabledColor = Sk (Colors.Mix (p.Text, p.Chrome, 0.55f));
-                Theme.AccentColor = Sk (p.AccentSoft);
-                Theme.AccentColor2 = Sk (p.Accent);
-                Theme.BorderLowColor = Theme.BorderMidColor = Theme.BorderHighColor = Sk (p.Border);
-                Theme.ControlLowColor = Sk (p.Card);
-                Theme.ControlMidColor = Sk (p.Hover);
-                Theme.ControlMidHighColor = Sk (p.Border);
-                Theme.ControlHighColor = Sk (p.Card);
-                Theme.ControlVeryHighColor = Sk (p.Card);
-                Theme.ControlHighlightLowColor = Theme.ControlHighlightMidColor = Theme.ControlHighlightHighColor = Sk (p.AccentSoft);
-                Theme.TextSelectionBackgroundColor = Sk (p.AccentSoft);
+                Theme.ForegroundColorOnAccent = p.Text;
+                Theme.ForegroundDisabledColor = Colors.Mix (p.Text, p.Chrome, 0.55f);
+                Theme.AccentColor = p.AccentSoft;
+                Theme.AccentColor2 = p.Accent;
+                Theme.BorderLowColor = Theme.BorderMidColor = Theme.BorderHighColor = p.Border;
+                Theme.ControlLowColor = p.Card;
+                Theme.ControlMidColor = p.Hover;
+                Theme.ControlMidHighColor = p.Border;
+                Theme.ControlHighColor = p.Card;
+                Theme.ControlVeryHighColor = p.Card;
+                Theme.ControlHighlightLowColor = Theme.ControlHighlightMidColor = Theme.ControlHighlightHighColor = p.AccentSoft;
+                Theme.TextSelectionBackgroundColor = p.AccentSoft;
             } finally {
                 Theme.EndUpdate ();
             }
-            // FRAMEWORK-GAP: GAP-019: this does not reach a scroll bar painted with the upstream look.
-            ScrollBar.DefaultStyle.BackgroundColor = Sk (p.Chrome);
+            ScrollBar.DefaultStyle.BackgroundColor = p.Chrome;
             return p;
         }
     }

@@ -12,6 +12,15 @@ namespace Majorsilence.Recital.UI
     /// </summary>
     internal static class ThemePainter
     {
+        /// <summary>Gives a strip the chrome's text size: without a font of its own, its items draw in the
+        /// system menu font, which is too small here.</summary>
+        public static void UseStripFont (ToolStrip strip)
+        {
+            const float size = 10.5f;
+            if (strip.Font.SizeInPoints != size)
+                strip.Font = new Majorsilence.Forms.Drawing.Font (strip.Font.FontFamily, size);
+        }
+
         public static void Apply (Control root, ReaderTheme theme)
         {
             var palette = Palette.From (theme);
@@ -24,7 +33,7 @@ namespace Majorsilence.Recital.UI
             // A hovered, open or checked toolbar item is drawn in this shared style, light grey by
             // default: unreadable under light text on a dark strip. The app shows one theme at a time.
             var hover = palette.Hover;
-            ToolBar.DefaultItemHoverStyle.BackgroundColor = new SkiaSharp.SKColor (hover.R, hover.G, hover.B, hover.A);
+            ToolBar.DefaultItemHoverStyle.BackgroundColor = hover;
 
             // Set on ToolStripManager (process-wide, like the rest of Majorsilence.Forms' ToolStrip state —
             // see the UI test assembly's DisableTestParallelization) so every strip, including the pop-up
@@ -39,6 +48,7 @@ namespace Majorsilence.Recital.UI
                     case ToolStrip strip:
                         strip.BackColor = chromeBack;
                         strip.ForeColor = chromeText;
+                        UseStripFont (strip);
                         foreach (var item in strip.Items.OfType<ToolStripItem> ()) {
                             // The highlight bar's colour swatches keep their own colour.
                             var ink = item.Name == RecitalToolStripRenderer.Primary ? palette.OnAccent : chromeText;
@@ -64,35 +74,14 @@ namespace Majorsilence.Recital.UI
                     case TextBoxBase or ComboBox or NumericUpDown or ListView or TreeView or ListBox:
                         control.BackColor = inputBack;
                         control.ForeColor = inputText;
-                        // FRAMEWORK-GAP: GAP-018: an unselected TreeView node or ListView item/sub-item
-                        // with no ForeColor of its own draws in a fixed framework default, not the
-                        // control's ambient ForeColor just set above — invisible against a page colour
-                        // dark enough to collide with that default (Black theme). Set explicitly instead.
-                        if (control is TreeView tree) {
-                            SetNodeForeColor (tree.Nodes, inputText);
-                            // The framework's own selection grey is unreadable under a dark theme's text.
-                            if (tree.Style is TreeView.TreeViewControlStyle style)
-                                style.SelectedItemBackgroundColor = Palette.Sk (palette.AccentSoft);
-                        }
-                        else if (control is ListView list)
-                            foreach (ListViewItem item in list.Items) {
-                                item.ForeColor = inputText;
-                                foreach (ListViewItem.ListViewSubItem sub in item.SubItems)
-                                    sub.ForeColor = inputText;
-                            }
+                        // The framework's own selection grey is unreadable under a dark theme's text.
+                        if (control is TreeView { Style: TreeView.TreeViewControlStyle style })
+                            style.SelectedItemBackgroundColor = palette.AccentSoft;
                         break;
                 }
 
                 foreach (Control child in control.Controls)
                     Walk (child);
-            }
-
-            static void SetNodeForeColor (IEnumerable<TreeNode> nodes, Color color)
-            {
-                foreach (var node in nodes) {
-                    node.ForeColor = color;
-                    SetNodeForeColor (node.Nodes, color);
-                }
             }
         }
     }

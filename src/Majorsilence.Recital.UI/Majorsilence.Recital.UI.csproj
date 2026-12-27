@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="Majorsilence.Forms" />
+    <!-- The SKCanvas of a PaintEventArgs: the book page is drawn with SkiaSharp. -->
+    <PackageReference Include="Majorsilence.Forms.Skia" />
   </ItemGroup>
 
   <!-- The UI's own text per language (Localization/Strings.cs), one JSON object per file. Not .resx: a
